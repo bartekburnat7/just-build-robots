@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "community-site",
+  "name": "just-build-robots",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-13",
   "containers": [
@@ -31,8 +31,8 @@
   "vars": {
     "DJANGO_SETTINGS_MODULE": "project.settings_production",
     "DEBUG": "False",
-    "ALLOWED_HOSTS": "localhost,127.0.0.1,container",
-    "CSRF_TRUSTED_ORIGINS": "",
+    "ALLOWED_HOSTS": "justbuildrobots.com,localhost,127.0.0.1,container",
+    "CSRF_TRUSTED_ORIGINS": "https://justbuildrobots.com",
     "EMAIL_BACKEND": "django.core.mail.backends.console.EmailBackend",
     "EMAIL_HOST": "",
     "EMAIL_PORT": "587",
