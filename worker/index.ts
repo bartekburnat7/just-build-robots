@@ -23,6 +23,7 @@ interface Env {
 
 export class DjangoContainer extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
+  private monitoring: Promise<void> | undefined;
 
   async fetch(request: Request): Promise<Response> {
     this.starting ??= this.startAndWaitForPort().finally(() => {
@@ -64,6 +65,7 @@ export class DjangoContainer extends DurableObject<Env> {
         },
       });
     }
+    this.observeExit();
 
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
     const port = container.getTcpPort(PORT);
@@ -91,6 +93,18 @@ export class DjangoContainer extends DurableObject<Env> {
 
     const errorMessage = lastError instanceof Error ? lastError.message : String(lastError);
     throw new Error(`Django container did not become ready on port 8000: ${errorMessage}`);
+  }
+
+  private observeExit(): void {
+    if (this.monitoring) return;
+    this.monitoring = this.ctx.container!
+      .monitor()
+      .then(() => console.log('Django container exited successfully'))
+      .catch((error: unknown) => console.error('Django container failed:', error))
+      .finally(() => {
+        this.monitoring = undefined;
+      });
+    this.ctx.waitUntil(this.monitoring);
   }
 }
 

@@ -3,6 +3,9 @@
   "name": "just-build-robots",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-13",
+  "observability": {
+    "enabled": true
+  },
   "containers": [
     {
       "name": "community-site-djangocontainer",
