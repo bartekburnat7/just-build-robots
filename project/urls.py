@@ -1,4 +1,4 @@
-"""Django Boilerplate URL Configuration
+"""Django URL Configuration
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/stable/topics/http/urls/
@@ -20,7 +20,6 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 from django.views.generic import RedirectView
-from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 from apps.web.sitemaps import StaticViewSitemap
 
@@ -36,15 +35,6 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("users/", include("apps.users.urls")),
     path("", include("apps.web.urls")),
-    path("celery-progress/", include("celery_progress.urls")),
-    # API docs.
-    # These endpoints are public by default. To restrict access, pass `permission_classes`
-    # to the views below (e.g. `[permissions.IsAdminUser]`), gate on `settings.DEBUG`,
-    # or remove them entirely if you don't want to expose your API surface.
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    # Optional UI - you may wish to remove one of these depending on your preference
-    path("api/schema/swagger-ui/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
-    path("api/schema/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Add browser reload URL if the middleware is enabled (matches middleware check in settings.py)

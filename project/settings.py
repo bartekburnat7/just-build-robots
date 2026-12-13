@@ -1,5 +1,5 @@
 """
-Django settings for Django Boilerplate project.
+Django settings for the community website.
 
 For more information on this file, see
 https://docs.djangoproject.com/en/stable/topics/settings/
@@ -9,9 +9,7 @@ https://docs.djangoproject.com/en/stable/ref/settings/
 """
 
 import os
-from datetime import timedelta
 from pathlib import Path
-from typing import Any
 
 import environ
 from django.utils.translation import gettext_lazy
@@ -54,14 +52,8 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     "allauth",  # allauth account/registration management
     "allauth.account",
-    "allauth.socialaccount",
     "django_htmx",
     "django_vite",
-    "rest_framework",
-    "drf_spectacular",
-    "celery_progress",
-    "waffle",
-    "django_celery_beat",
 ]
 
 # Put your project-specific apps here
@@ -74,6 +66,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -83,14 +76,8 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "waffle.middleware.WaffleMiddleware",
 ]
 
-
-# add browser reload only in debug mode
-if DEBUG:
-    INSTALLED_APPS.append("django_browser_reload")
-    MIDDLEWARE.append("django_browser_reload.middleware.BrowserReloadMiddleware")
 
 ROOT_URLCONF = "project.urls"
 
@@ -117,8 +104,6 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.web.context_processors.project_meta",
                 "apps.web.context_processors.csrf_settings",
-                # this line can be removed if not using google analytics
-                "apps.web.context_processors.google_analytics_id",
             ],
             "loaders": _DEFAULT_LOADERS if DEBUG else _CACHED_LOADERS,
         },
@@ -132,19 +117,7 @@ FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 # Database
 # https://docs.djangoproject.com/en/stable/ref/settings/#databases
 
-if "DATABASE_URL" in env:
-    DATABASES = {"default": env.db()}
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("DJANGO_DATABASE_NAME", default="project"),
-            "USER": env("DJANGO_DATABASE_USER", default="postgres"),
-            "PASSWORD": env("DJANGO_DATABASE_PASSWORD", default="***"),
-            "HOST": env("DJANGO_DATABASE_HOST", default="localhost"),
-            "PORT": env("DJANGO_DATABASE_PORT", default="5432"),
-        }
-    }
+DATABASES = {"default": env.db("DATABASE_URL")}
 
 # Auth and Login
 
@@ -208,11 +181,6 @@ AUTHENTICATION_BACKENDS = (
     "allauth.account.auth_backends.AuthenticationBackend",
 )
 
-# For turnstile captchas
-TURNSTILE_KEY = env("TURNSTILE_KEY", default=None)
-TURNSTILE_SECRET = env("TURNSTILE_SECRET", default=None)
-
-
 # Internationalization
 # https://docs.djangoproject.com/en/stable/topics/i18n/
 
@@ -240,10 +208,7 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        # swap these to use manifest storage to bust cache when files change
-        # note: this may break image references in sass/css files which is why it is not enabled by default
-        # "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
@@ -276,13 +241,18 @@ FORMS_URLFIELD_ASSUME_HTTPS = True
 
 # default email used by your server
 SERVER_EMAIL = env("SERVER_EMAIL", default="noreply@localhost:8000")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="hello@saaspegasus.com")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@example.com")
 
 # The default value will print emails to the console, but you can change that here
 # and in your environment.
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
 
-# Most production backends will require further customization. The below example uses Mailgun.
 # ANYMAIL = {
 #     "MAILGUN_API_KEY": env("MAILGUN_API_KEY", default=None),
 #     "MAILGUN_SENDER_DOMAIN": env("MAILGUN_SENDER_DOMAIN", default=None),
@@ -292,91 +262,23 @@ EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.
 # see https://github.com/anymail/django-anymail for more details/examples
 # EMAIL_BACKEND = "anymail.backends.mailgun.EmailBackend"
 
-EMAIL_SUBJECT_PREFIX = "[Django Boilerplate] "
+EMAIL_SUBJECT_PREFIX = "[Community Website] "
 
 # Django sites
 
 SITE_ID = 1
 
-# DRF config
-REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
-    ],
-    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 100,
-}
-
-
-SPECTACULAR_SETTINGS = {
-    "TITLE": "Django Boilerplate",
-    "DESCRIPTION": "The original SaaS Boilerplate for Django, trusted by thousands.",
-    "VERSION": "0.1.0",
-    "SERVE_INCLUDE_SCHEMA": False,
-    "SWAGGER_UI_SETTINGS": {
-        "displayOperationId": True,
-    },
-}
-# Redis, cache, and/or Celery setup
-# `or` treats an empty REDIS_URL as unset so it falls back instead of yielding an empty URL
-REDIS_URL = env("REDIS_URL", default=None) or env("REDIS_TLS_URL", default=None)
-if not REDIS_URL:
-    REDIS_HOST = env("REDIS_HOST", default="localhost")
-    REDIS_PORT = env("REDIS_PORT", default="6379")
-    REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/0"
-
-DUMMY_CACHE = {
-    "BACKEND": "django.core.cache.backends.dummy.DummyCache",
-}
-REDIS_CACHE = {
-    "BACKEND": "django.core.cache.backends.redis.RedisCache",
-    "LOCATION": REDIS_URL,
-}
-CACHES = {
-    "default": DUMMY_CACHE if DEBUG else REDIS_CACHE,
-}
-
-CELERY_BROKER_URL = CELERY_RESULT_BACKEND = REDIS_URL
-CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
-
-# Add tasks to this dict and run `python manage.py bootstrap_celery_tasks` to create them
-SCHEDULED_TASKS: dict[str, Any] = {
-    "clear-expired-sessions-every-day": {
-        "task": "apps.web.tasks.clear_expired_sessions_task",
-        "schedule": timedelta(days=1),
-        "expire_seconds": 60 * 60,
-    },
-    # Example of a crontab schedule
-    # from celery import schedules
-    # "daily-4am-task": {
-    #     "task": "some.task.path",
-    #     "schedule": schedules.crontab(minute=0, hour=4),
-    # },
-}
-
-
-# Pegasus config
-
-# replace any values below with specifics for your project
 PROJECT_METADATA = {
-    "NAME": gettext_lazy("Django Boilerplate"),
+    "NAME": gettext_lazy("Community Website"),
     "URL": "http://localhost:8000",
-    "DESCRIPTION": gettext_lazy("The original SaaS Boilerplate for Django, trusted by thousands."),
-    "IMAGE": "https://upload.wikimedia.org/wikipedia/commons/2/20/PEO-pegasus_black.svg",
-    "KEYWORDS": "SaaS, django",
-    "CONTACT_EMAIL": "hello@saaspegasus.com",
+    "DESCRIPTION": gettext_lazy("A place for your community."),
+    "IMAGE": "",
+    "KEYWORDS": "community",
+    "CONTACT_EMAIL": "hello@example.com",
 }
 
 # set this to True in production to have URLs generated with https instead of http
 USE_HTTPS_IN_ABSOLUTE_URLS = env.bool("USE_HTTPS_IN_ABSOLUTE_URLS", default=False)
-
-ADMINS = ["hello@saaspegasus.com"]
-
-# Add your google analytics ID to the environment to connect to Google Analytics
-GOOGLE_ANALYTICS_ID = env("GOOGLE_ANALYTICS_ID", default="")
-
 
 LOGGING = {
     "version": 1,

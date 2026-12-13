@@ -1,5 +1,5 @@
 """
-WSGI config for Django Boilerplate project.
+WSGI config for the community website.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

@@ -1,11 +1,10 @@
 import os
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from allauth.account import app_settings
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.http import HttpRequest
 from django.utils.translation import gettext as _
 
 if TYPE_CHECKING:
@@ -22,18 +21,6 @@ def user_has_confirmed_email_address(user: CustomUser, email: str) -> bool:
         return email_obj.verified
     except EmailAddress.DoesNotExist:
         return False
-
-
-def get_authenticated_user(request: HttpRequest) -> CustomUser:
-    """
-    Get the authenticated user, resolving API-key auth if needed.
-
-    Callers must guarantee authentication (e.g. via permission classes or login_required).
-    """
-    if request.user.is_anonymous:
-        raise ValueError("get_authenticated_user requires an authenticated user")
-    else:
-        return cast("CustomUser", request.user)
 
 
 def validate_profile_picture(value) -> None:

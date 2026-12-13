@@ -1,10 +1,11 @@
 .git
+.env
+.env.*
+node_modules
+.venv
+venv
 media
 static_root
-node_modules
 npm-debug.log
-**/.env
-venv
-.venv
 .direnv
 .pytest_cache

@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "community-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-13",
+  "containers": [
+    {
+      "class_name": "DjangoContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DJANGO_CONTAINER",
+        "class_name": "DjangoContainer"
+      }
+    ]
+  },
+  "exports": {
+    "DjangoContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "vars": {
+    "DJANGO_SETTINGS_MODULE": "project.settings_production",
+    "DEBUG": "False",
+    "ALLOWED_HOSTS": "localhost,127.0.0.1,container",
+    "CSRF_TRUSTED_ORIGINS": "",
+    "EMAIL_BACKEND": "django.core.mail.backends.console.EmailBackend",
+    "EMAIL_HOST": "",
+    "EMAIL_PORT": "587",
+    "EMAIL_HOST_USER": "",
+    "EMAIL_USE_TLS": "True",
+    "EMAIL_USE_SSL": "False",
+    "DEFAULT_FROM_EMAIL": "noreply@example.com"
+  }
+}

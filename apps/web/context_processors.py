@@ -18,7 +18,6 @@ def project_meta(request: HttpRequest) -> dict[str, Any]:
         "page_title": "",
         "page_description": "",
         "page_image": "",
-        "turnstile_key": getattr(settings, "TURNSTILE_KEY", None),
     }
 
 
@@ -31,15 +30,3 @@ def csrf_settings(request: HttpRequest) -> dict[str, str]:
     return {
         "csrf_cookie_name": settings.CSRF_COOKIE_NAME,
     }
-
-
-def google_analytics_id(request: HttpRequest) -> dict[str, str]:
-    """
-    Adds google analytics id to all requests
-    """
-    if settings.GOOGLE_ANALYTICS_ID:
-        return {
-            "GOOGLE_ANALYTICS_ID": settings.GOOGLE_ANALYTICS_ID,
-        }
-    else:
-        return {}

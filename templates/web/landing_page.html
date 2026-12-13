@@ -1,13 +1,17 @@
 {% extends "web/base.html" %}
-{% load static %}
+{% load i18n %}
 {% block body %}
-
-{% include "web/components/hero.html" %}
-{% include "web/components/feature_highlight.html" %}
-{% include "web/components/landing_section1.html" %}
-{% include "web/components/testimonials.html" %}
-{% include "web/components/landing_section2.html" %}
-{% include "web/components/faq.html" %}
-{% include "web/components/cta.html" %}
-
+  <section class="hero min-h-[50vh] bg-base-200">
+    <div class="hero-content max-w-3xl py-20 text-center">
+      <div>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{{ project_meta.NAME }}</h1>
+        <p class="py-6 text-lg text-base-content/80">{{ project_meta.DESCRIPTION }}</p>
+        <p class="mb-6">{% translate "Create an account to join the community." %}</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="{% url 'account_signup' %}" class="btn btn-primary">{% translate "Join the community" %}</a>
+          <a href="{% url 'account_login' %}" class="btn btn-outline">{% translate "Sign in" %}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 {% endblock %}

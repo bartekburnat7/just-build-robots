@@ -41,9 +41,6 @@
     <link rel="stylesheet" href="{% vite_asset_url 'assets/styles/site-base.css' %}">
     <link rel="stylesheet" href="{% vite_asset_url 'assets/styles/site-tailwind.css' %}">
 
-    {% if GOOGLE_ANALYTICS_ID %}
-        {% include 'web/components/google_analytics.html' %}
-    {% endif %}
     {% vite_asset 'assets/javascript/site.js' %}
     {% vite_hmr_client %}
     <script>__cssFramework = 'tailwind';</script>
