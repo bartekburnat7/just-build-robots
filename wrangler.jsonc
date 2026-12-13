@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-13",
   "containers": [
     {
+      "name": "community-site-djangocontainer",
       "class_name": "DjangoContainer",
       "scheduling_policy": "durable_object",
       "images": {
